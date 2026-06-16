@@ -1,0 +1,40 @@
+# Default deny ingress from other tenant namespaces.
+# Only allow traffic from kube-system (CNI/metrics) and same-namespace pods.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-cross-tenant-ingress
+  namespace: tenant-pooled
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tenant-pooled
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+  egress:
+    # DNS
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Shared PostgreSQL in platform namespace
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              tier: platform
+      ports:
+        - protocol: TCP
+          port: 5432

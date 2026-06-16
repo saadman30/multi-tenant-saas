@@ -1,0 +1,23 @@
+# Triggers OOMKilled when memory limit is exceeded.
+# Observe: kubectl describe pod, exit code 137, restart count.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: oom-demo
+  namespace: tenant-pooled
+  labels:
+    experiment: oom
+spec:
+  restartPolicy: Never
+  containers:
+    - name: memory-eater
+      image: polinux/stress
+      command: ["stress"]
+      args: ["--vm", "1", "--vm-bytes", "400M", "--vm-hang", "1"]
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 200m
+          memory: 256Mi

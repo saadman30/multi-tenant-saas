@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tenant-pooled
+  labels:
+    tenancy: pooled
+    tier: standard
+    app.kubernetes.io/part-of: multi-tenant-saas

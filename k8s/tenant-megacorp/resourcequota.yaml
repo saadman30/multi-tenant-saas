@@ -1,0 +1,15 @@
+# Enterprise tier receives higher namespace ceilings — reflects contractual SLA headroom.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: megacorp-compute-quota
+  namespace: tenant-megacorp
+spec:
+  hard:
+    pods: "24"
+    requests.cpu: "8"
+    requests.memory: 8Gi
+    limits.cpu: "16"
+    limits.memory: 16Gi
+    services: "5"
+    persistentvolumeclaims: "0"

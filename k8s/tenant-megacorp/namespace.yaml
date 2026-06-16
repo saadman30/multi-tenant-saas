@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tenant-megacorp
+  labels:
+    tenancy: dedicated
+    tier: enterprise
+    customer: megacorp
+    app.kubernetes.io/part-of: multi-tenant-saas

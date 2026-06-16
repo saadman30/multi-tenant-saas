@@ -1,0 +1,15 @@
+# Hard ceiling for the entire pooled namespace — protects cluster from runaway growth.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: pooled-compute-quota
+  namespace: tenant-pooled
+spec:
+  hard:
+    pods: "12"
+    requests.cpu: "3"
+    requests.memory: 3Gi
+    limits.cpu: "6"
+    limits.memory: 6Gi
+    services: "5"
+    persistentvolumeclaims: "0"

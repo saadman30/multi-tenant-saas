@@ -58,7 +58,13 @@ src/
 └── main.ts
 
 docs/
-└── TUTORIAL.md        # Full learning guide (start here)
+├── TUTORIAL.md            # Phase 1: PostgreSQL RLS multi-tenancy
+└── PHASE2-KUBERNETES.md   # Phase 2: compute isolation & orchestration
+
+k8s/                       # Kubernetes manifests (namespaces, HPA, quotas, netpol)
+experiments/               # Load tests (k6) and failure injection
+scripts/k8s/               # Kind setup and isolation demo scripts
+Dockerfile                 # Production multi-stage image
 ```
 
 ## Tests
@@ -78,6 +84,22 @@ Set in `.env` to deliberately break things:
 | `FAILURE_INJECT_SUPERUSER=true` | App connects as `postgres` — bypasses RLS |
 | `FAILURE_INJECT_DISABLE_RLS=true` | Documented in tutorial (manual SQL) |
 
+## Phase 2: Kubernetes Compute Isolation
+
+Deploy the same API to a local Kind cluster with **pooled** (standard) and **dedicated** (enterprise) compute tiers:
+
+```bash
+brew install kind kubectl helm k6   # macOS tooling
+./scripts/k8s/setup-kind.sh       # create cluster + build image
+./scripts/k8s/deploy-all.sh       # deploy postgres, pooled-api, megacorp-api
+./scripts/k8s/install-metrics-server.sh
+curl http://localhost:30080/health   # pooled (Tenant A/B/C)
+curl http://localhost:30081/health   # MegaCorp dedicated tier
+```
+
 ## Read Next
 
-**[docs/TUTORIAL.md](./docs/TUTORIAL.md)** — complete step-by-step guide covering architecture, RLS internals, connection pooling risks, and production patterns.
+| Phase | Guide |
+|-------|-------|
+| **Phase 1** — Data isolation (RLS) | **[docs/TUTORIAL.md](./docs/TUTORIAL.md)** |
+| **Phase 2** — Compute isolation (K8s) | **[docs/PHASE2-KUBERNETES.md](./docs/PHASE2-KUBERNETES.md)** |

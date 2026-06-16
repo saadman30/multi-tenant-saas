@@ -1,0 +1,22 @@
+# CPU-intensive workload to observe throttling (CFS quota) under limits.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cpu-starvation-demo
+  namespace: tenant-pooled
+  labels:
+    experiment: cpu-throttle
+spec:
+  restartPolicy: Never
+  containers:
+    - name: cpu-burner
+      image: polinux/stress
+      command: ["stress"]
+      args: ["--cpu", "2", "--timeout", "120s"]
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          cpu: 200m
+          memory: 128Mi

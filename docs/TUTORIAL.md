@@ -908,4 +908,12 @@ Build in this order to understand each layer before adding the next:
 
 ---
 
+## Continue to Phase 2
+
+Phase 1 secured **data** with PostgreSQL RLS. Phase 2 secures **compute** with Kubernetes namespaces, quotas, HPA, and network policies.
+
+**[docs/PHASE2-KUBERNETES.md](./PHASE2-KUBERNETES.md)** — compute isolation, noisy neighbor experiments, and production orchestration patterns.
+
+---
+
 *Built for learning. Run the code, break it with failure injection flags, read the logs, and inspect `pg_policies` in psql.*
