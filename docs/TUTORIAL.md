@@ -920,6 +920,12 @@ Phase 3 adds **Redis caching** and **distributed per-tenant rate limiting** on t
 
 **[docs/PHASE3-REDIS.md](./PHASE3-REDIS.md)** — cache-aside pattern, token bucket rate limiting, multi-pod safety, and load tests.
 
+## Continue to Phase 4
+
+Phase 4 adds **async background jobs** with **RabbitMQ** and **fair-share scheduling** so no tenant can monopolize worker capacity.
+
+**[docs/PHASE4-RABBITMQ.md](./PHASE4-RABBITMQ.md)** — topic exchange, per-tenant queues, weighted round-robin workers, retry/DLQ, and load tests.
+
 ---
 
 *Built for learning. Run the code, break it with failure injection flags, read the logs, and inspect `pg_policies` in psql.*

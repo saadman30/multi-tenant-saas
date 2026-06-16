@@ -65,3 +65,65 @@ export const rateLimitConfig = (): RateLimitConfig => ({
   failMode:
     process.env.RATE_LIMIT_FAIL_MODE === 'closed' ? 'closed' : 'open',
 });
+
+export interface RabbitMQConfig {
+  url: string;
+  reconnectDelayMs: number;
+  maxReconnectAttempts: number;
+  publishMaxRetries: number;
+  publishRetryDelayMs: number;
+  maxQueueDepth: number;
+  prefetchCount: number;
+  maxJobRetries: number;
+  retryBaseDelayMs: number;
+  defaultTenantWeight: number;
+}
+
+export const rabbitmqConfig = (): RabbitMQConfig => ({
+  url: process.env.RABBITMQ_URL || 'amqp://guest:guest@localhost:5672',
+  reconnectDelayMs: parseInt(process.env.RABBITMQ_RECONNECT_DELAY_MS || '2000', 10),
+  maxReconnectAttempts: parseInt(process.env.RABBITMQ_MAX_RECONNECT_ATTEMPTS || '0', 10),
+  publishMaxRetries: parseInt(process.env.RABBITMQ_PUBLISH_MAX_RETRIES || '3', 10),
+  publishRetryDelayMs: parseInt(process.env.RABBITMQ_PUBLISH_RETRY_DELAY_MS || '500', 10),
+  maxQueueDepth: parseInt(process.env.RABBITMQ_MAX_QUEUE_DEPTH || '10000', 10),
+  prefetchCount: parseInt(process.env.RABBITMQ_PREFETCH_COUNT || '1', 10),
+  maxJobRetries: parseInt(process.env.JOB_MAX_RETRIES || '3', 10),
+  retryBaseDelayMs: parseInt(process.env.JOB_RETRY_BASE_DELAY_MS || '1000', 10),
+  defaultTenantWeight: parseInt(process.env.JOB_DEFAULT_TENANT_WEIGHT || '1', 10),
+});
+
+/**
+ * Optional weighted fairness: TENANT_WEIGHTS=uuid1:5,uuid2:1
+ * Higher weight = more scheduling slots per round (enterprise SLA).
+ */
+export function parseTenantWeights(): Map<string, number> {
+  const raw = process.env.TENANT_WEIGHTS || '';
+  const weights = new Map<string, number>();
+
+  for (const part of raw.split(',')) {
+    const trimmed = part.trim();
+    if (!trimmed) {
+      continue;
+    }
+    const [tenantId, weightStr] = trimmed.split(':');
+    const weight = parseInt(weightStr, 10);
+    if (tenantId && Number.isFinite(weight) && weight > 0) {
+      weights.set(tenantId, weight);
+    }
+  }
+
+  return weights;
+}
+
+export interface WorkerConfig {
+  metricsPort: number;
+  tenantRefreshIntervalMs: number;
+}
+
+export const workerConfig = (): WorkerConfig => ({
+  metricsPort: parseInt(process.env.WORKER_METRICS_PORT || '9090', 10),
+  tenantRefreshIntervalMs: parseInt(
+    process.env.WORKER_TENANT_REFRESH_INTERVAL_MS || '30000',
+    10,
+  ),
+});

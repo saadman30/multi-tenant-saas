@@ -7,10 +7,12 @@ import {
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { PostgresModule } from './database/postgres.module';
 import { RedisModule } from './redis/redis.module';
+import { RabbitMQModule } from './messaging/rabbitmq.module';
 import { RateLimitModule } from './rate-limit/rate-limit.module';
 import { TenantsModule } from './modules/tenants/tenants.module';
 import { UsersModule } from './modules/users/users.module';
 import { TasksModule } from './modules/tasks/tasks.module';
+import { JobsModule } from './modules/jobs/jobs.module';
 import { TenantMiddleware } from './middleware/tenant.middleware';
 import { RateLimitMiddleware } from './middleware/rate-limit.middleware';
 import { requestContextMiddleware } from './common/request-context.middleware';
@@ -21,10 +23,12 @@ import { HealthController } from './health.controller';
   imports: [
     PostgresModule,
     RedisModule,
+    RabbitMQModule,
     RateLimitModule,
     TenantsModule,
     UsersModule,
     TasksModule,
+    JobsModule,
   ],
   controllers: [HealthController],
   providers: [

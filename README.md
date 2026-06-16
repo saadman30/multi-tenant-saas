@@ -5,7 +5,7 @@ A learning project demonstrating **shared-database multi-tenancy** enforced by *
 ## Quick Start
 
 ```bash
-# 1. Start PostgreSQL
+# 1. Start PostgreSQL, Redis, and RabbitMQ
 docker compose up -d
 
 # 2. Install dependencies
@@ -21,7 +21,10 @@ npm run db:seed
 # 5. Start API
 npm run start:dev
 
-# 6. Run security demonstrations
+# 6. Start worker (separate terminal, Phase 4)
+npm run start:worker
+
+# 7. Run security demonstrations
 npm run db:demo
 ```
 
@@ -43,13 +46,23 @@ curl -X POST http://localhost:3000/users \
   -d '{"email":"alice@acme.com","name":"Alice"}'
 
 curl http://localhost:3000/tasks -H "x-tenant-id: $TENANT_ID"
+
+# Async jobs (Phase 4 — requires worker running)
+curl -X POST http://localhost:3000/jobs/export \
+  -H "x-tenant-id: $TENANT_ID" \
+  -H "Content-Type: application/json" \
+  -d '{"format":"csv"}'
 ```
+
+RabbitMQ management UI: http://localhost:15672 (guest/guest)
 
 ## Project Structure
 
 ```
 src/
-├── modules/           # Feature modules (tenants, users, tasks)
+├── modules/           # Feature modules (tenants, users, tasks, jobs)
+├── messaging/         # RabbitMQ producer (Phase 4)
+├── worker/            # Fair-share consumer (Phase 4)
 ├── database/        # Connection pool, withTenant(), SQL migrations
 ├── middleware/        # Tenant extraction & validation
 ├── common/            # Config, logging, DTOs, exception filter
@@ -59,7 +72,9 @@ src/
 
 docs/
 ├── TUTORIAL.md            # Phase 1: PostgreSQL RLS multi-tenancy
-└── PHASE2-KUBERNETES.md   # Phase 2: compute isolation & orchestration
+├── PHASE2-KUBERNETES.md   # Phase 2: compute isolation & orchestration
+├── PHASE3-REDIS.md        # Phase 3: caching & rate limiting
+└── PHASE4-RABBITMQ.md     # Phase 4: async jobs & fair-share workers
 
 k8s/                       # Kubernetes manifests (namespaces, HPA, quotas, netpol)
 experiments/               # Load tests (k6) and failure injection
@@ -103,3 +118,5 @@ curl http://localhost:30081/health   # MegaCorp dedicated tier
 |-------|-------|
 | **Phase 1** — Data isolation (RLS) | **[docs/TUTORIAL.md](./docs/TUTORIAL.md)** |
 | **Phase 2** — Compute isolation (K8s) | **[docs/PHASE2-KUBERNETES.md](./docs/PHASE2-KUBERNETES.md)** |
+| **Phase 3** — Cache & rate limiting | **[docs/PHASE3-REDIS.md](./docs/PHASE3-REDIS.md)** |
+| **Phase 4** — Async jobs (RabbitMQ) | **[docs/PHASE4-RABBITMQ.md](./docs/PHASE4-RABBITMQ.md)** |

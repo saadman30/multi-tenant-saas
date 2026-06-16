@@ -456,6 +456,12 @@ Phase 3 optimized **read latency** and **API protection**. Natural follow-ons:
 
 **Phase 1 secured the data. Phase 2 secured the compute. Phase 3 secures performance and abuse resistance.**
 
+## Continue to Phase 4
+
+Phase 4 adds **async background jobs** with RabbitMQ and fair-share worker scheduling.
+
+**[docs/PHASE4-RABBITMQ.md](./PHASE4-RABBITMQ.md)** — topic exchange, per-tenant queues, weighted round-robin, retry/DLQ, and load tests.
+
 ---
 
 *Built for learning. Toggle `CACHE_TASKS_ENABLED`, burst the API with autocannon, stop Redis and observe fail-open vs fail-closed behavior.*

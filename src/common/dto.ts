@@ -45,6 +45,39 @@ export class UpdateTaskDto {
   status?: string;
 }
 
+export class EnqueueExportJobDto {
+  @IsOptional()
+  @IsString()
+  format?: string;
+
+  @IsOptional()
+  filters?: Record<string, unknown>;
+}
+
+export class EnqueueEmailJobDto {
+  @IsString()
+  @MinLength(3)
+  to!: string;
+
+  @IsString()
+  @MinLength(1)
+  subject!: string;
+
+  @IsString()
+  @MinLength(1)
+  body!: string;
+}
+
+export class EnqueueReportJobDto {
+  @IsString()
+  @MinLength(1)
+  reportType!: string;
+
+  @IsOptional()
+  @IsString()
+  period?: string;
+}
+
 export class TenantIdParam {
   @IsUUID()
   id!: string;

@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pooled-worker
+  namespace: tenant-pooled
+  labels:
+    app: pooled-worker
+    tenancy: pooled
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pooled-worker
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: pooled-worker
+        tenancy: pooled
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: pooled-api
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        fsGroup: 1001
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: pooled-worker
+                topologyKey: kubernetes.io/hostname
+      containers:
+        - name: worker
+          image: multi-tenant-saas-api:latest
+          imagePullPolicy: IfNotPresent
+          command: ["node", "dist/worker/worker.main.js"]
+          ports:
+            - name: metrics
+              containerPort: 9090
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: WORKER_METRICS_PORT
+              value: "9090"
+            - name: DEPLOYMENT_TIER
+              value: pooled
+            - name: RABBITMQ_URL
+              valueFrom:
+                secretKeyRef:
+                  name: api-rabbitmq
+                  key: url
+          envFrom:
+            - secretRef:
+                name: api-database
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: metrics
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: metrics
+            initialDelaySeconds: 20
+            periodSeconds: 10

@@ -15,6 +15,11 @@ apply_dir "${ROOT_DIR}/k8s/platform/postgres-service.yaml"
 apply_dir "${ROOT_DIR}/k8s/platform/postgres-statefulset.yaml"
 apply_dir "${ROOT_DIR}/k8s/platform/networkpolicy-postgres.yaml"
 
+echo "==> Platform (RabbitMQ)"
+apply_dir "${ROOT_DIR}/k8s/platform/rabbitmq-secret.yaml"
+apply_dir "${ROOT_DIR}/k8s/platform/rabbitmq-statefulset.yaml"
+kubectl rollout status statefulset/rabbitmq -n platform --timeout=180s
+
 echo "==> Waiting for postgres"
 kubectl rollout status statefulset/postgres -n platform --timeout=180s
 
@@ -32,6 +37,7 @@ kubectl logs job/db-seed-k8s -n platform
 echo "==> Pooled tenant namespace"
 apply_dir "${ROOT_DIR}/k8s/tenant-pooled"
 kubectl rollout status deployment/pooled-api -n tenant-pooled --timeout=180s
+kubectl rollout status deployment/pooled-worker -n tenant-pooled --timeout=180s
 
 echo "==> Enterprise tenant namespace"
 apply_dir "${ROOT_DIR}/k8s/tenant-megacorp"
