@@ -14,7 +14,9 @@
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
     "db:migrate": "node scripts/migrate.js",
     "db:seed": "node scripts/seed.js",
-    "db:demo": "node scripts/security-demo.js"
+    "db:demo": "node scripts/security-demo.js",
+    "load:cache": "bash experiments/load-tests/run-cache-benchmark.sh",
+    "load:rate-limit": "bash experiments/load-tests/run-rate-limit-burst.sh"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.15",
@@ -23,6 +25,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "dotenv": "^16.4.7",
+    "ioredis": "^5.6.1",
     "pg": "^8.13.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",

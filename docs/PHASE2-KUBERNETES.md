@@ -694,13 +694,10 @@ Screenshot Grafana side-by-side: pooled CPU/latency spike vs flat megacorp panel
 
 ---
 
-## What Phase 3 Might Cover
+## What Phase 3 Covers
 
-- Ingress controllers & TLS termination
-- External Secrets Operator / Vault
-- PodDisruptionBudgets & topology spread
-- Cluster autoscaling (Karpenter, Cluster Autoscaler)
-- GitOps (Argo CD / Flux)
-- Service mesh (mTLS between services)
+Phase 3 adds Redis for tenant-safe caching and distributed rate limiting across Kubernetes pods.
 
-**Phase 1 secured the data. Phase 2 secures the compute. Together they form the foundation of production multi-tenant SaaS infrastructure.**
+**[docs/PHASE3-REDIS.md](./PHASE3-REDIS.md)** — cache-aside on `GET /tasks`, Lua token bucket, fail-open/closed modes, and load tests.
+
+**Phase 1 secured the data. Phase 2 secures the compute. Phase 3 secures performance and abuse resistance.**

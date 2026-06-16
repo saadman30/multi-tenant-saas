@@ -1,6 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PostgresService } from '../../database/postgres.service';
+import { RedisService } from '../../redis/redis.service';
+import { buildRedisKey } from '../../redis/redis-key.util';
+import { cacheConfig } from '../../common/config';
 import { CreateTaskDto, UpdateTaskDto } from '../../common/dto';
+import { rootLogger } from '../../common/logger';
 
 export interface Task {
   id: string;
@@ -14,14 +18,35 @@ export interface Task {
 
 @Injectable()
 export class TasksService {
-  constructor(private readonly db: PostgresService) {}
+  private readonly logger = rootLogger.child({ component: 'TasksService' });
+  private readonly cacheConfig = cacheConfig();
+
+  constructor(
+    private readonly db: PostgresService,
+    private readonly redis: RedisService,
+  ) {}
+
+  private tasksListKey(tenantId: string): string {
+    return buildRedisKey(tenantId, 'tasks', 'list');
+  }
+
+  private async invalidateTasksList(tenantId: string, requestId?: string): Promise<void> {
+    const key = this.tasksListKey(tenantId);
+    try {
+      await this.redis.del(key);
+      this.logger.info('cache_invalidate', { tenantId, requestId, key });
+    } catch (err) {
+      const error = err instanceof Error ? err.message : String(err);
+      this.logger.warn('cache_invalidate_failed', { tenantId, requestId, key, error });
+    }
+  }
 
   async create(
     tenantId: string,
     dto: CreateTaskDto,
     requestId?: string,
   ): Promise<Task> {
-    return this.db.withTenant(
+    const task = await this.db.withTenant(
       tenantId,
       async (client) => {
         const { rows } = await client.query<Task>(
@@ -34,13 +59,31 @@ export class TasksService {
       },
       { requestId, tenantId, operation: 'create_task' },
     );
+
+    await this.invalidateTasksList(tenantId, requestId);
+    return task;
   }
 
   async findAll(tenantId: string, requestId?: string): Promise<Task[]> {
-    return this.db.withTenant(
+    const cacheKey = this.tasksListKey(tenantId);
+
+    if (this.cacheConfig.tasksEnabled) {
+      try {
+        const cached = await this.redis.get(cacheKey);
+        if (cached !== null) {
+          this.logger.info('cache_hit', { tenantId, requestId, key: cacheKey });
+          return JSON.parse(cached) as Task[];
+        }
+        this.logger.info('cache_miss', { tenantId, requestId, key: cacheKey });
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        this.logger.warn('cache_read_failed', { tenantId, requestId, key: cacheKey, error });
+      }
+    }
+
+    const tasks = await this.db.withTenant(
       tenantId,
       async (client) => {
-        // Scenario E: developer forgets tenant filter — RLS still protects
         const { rows } = await client.query<Task>(
           `SELECT id, tenant_id, title, description, status, created_at, updated_at
            FROM tasks
@@ -50,6 +93,28 @@ export class TasksService {
       },
       { requestId, tenantId, operation: 'list_tasks' },
     );
+
+    if (this.cacheConfig.tasksEnabled) {
+      try {
+        await this.redis.set(
+          cacheKey,
+          JSON.stringify(tasks),
+          this.cacheConfig.tasksTtlSeconds,
+        );
+        this.logger.info('cache_set', {
+          tenantId,
+          requestId,
+          key: cacheKey,
+          ttlSeconds: this.cacheConfig.tasksTtlSeconds,
+          itemCount: tasks.length,
+        });
+      } catch (err) {
+        const error = err instanceof Error ? err.message : String(err);
+        this.logger.warn('cache_write_failed', { tenantId, requestId, key: cacheKey, error });
+      }
+    }
+
+    return tasks;
   }
 
   async findOne(
@@ -80,7 +145,7 @@ export class TasksService {
     dto: UpdateTaskDto,
     requestId?: string,
   ): Promise<Task> {
-    return this.db.withTenant(
+    const task = await this.db.withTenant(
       tenantId,
       async (client) => {
         const fields: string[] = [];
@@ -119,6 +184,9 @@ export class TasksService {
       },
       { requestId, tenantId, operation: 'update_task' },
     );
+
+    await this.invalidateTasksList(tenantId, requestId);
+    return task;
   }
 
   async remove(
@@ -126,7 +194,7 @@ export class TasksService {
     id: string,
     requestId?: string,
   ): Promise<{ deleted: boolean }> {
-    return this.db.withTenant(
+    const result = await this.db.withTenant(
       tenantId,
       async (client) => {
         const { rowCount } = await client.query(
@@ -140,5 +208,8 @@ export class TasksService {
       },
       { requestId, tenantId, operation: 'delete_task' },
     );
+
+    await this.invalidateTasksList(tenantId, requestId);
+    return result;
   }
 }

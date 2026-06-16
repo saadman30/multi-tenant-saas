@@ -914,6 +914,12 @@ Phase 1 secured **data** with PostgreSQL RLS. Phase 2 secures **compute** with K
 
 **[docs/PHASE2-KUBERNETES.md](./PHASE2-KUBERNETES.md)** — compute isolation, noisy neighbor experiments, and production orchestration patterns.
 
+## Continue to Phase 3
+
+Phase 3 adds **Redis caching** and **distributed per-tenant rate limiting** on top of the RLS + Kubernetes foundation.
+
+**[docs/PHASE3-REDIS.md](./PHASE3-REDIS.md)** — cache-aside pattern, token bucket rate limiting, multi-pod safety, and load tests.
+
 ---
 
 *Built for learning. Run the code, break it with failure injection flags, read the logs, and inspect `pg_policies` in psql.*
